@@ -11358,8 +11358,6 @@ run_comfyui_command() {
 }
 
 run_iib_paths_command() {
-    local reserved_label="swarmui"
-
     _iib_slugify() {
         local s
         s=$(harbor_lower "$1" | tr -c 'a-z0-9' '-')
@@ -11381,7 +11379,7 @@ run_iib_paths_command() {
             echo "$label -> $src"
         done
         if [ -z "$(env_manager --silent get iib.volumes)" ]; then
-            log_info "No custom paths configured (the default swarmui output is always mounted)"
+            log_info "No paths configured - add one with 'harbor iib paths add <dir> [label]'"
         fi
         ;;
     add)
@@ -11406,10 +11404,6 @@ run_iib_paths_command() {
         fi
         if [ -z "$label" ]; then
             log_error "Could not derive a usable label from '$dir' - pass one explicitly"
-            return 1
-        fi
-        if [ "$label" = "$reserved_label" ]; then
-            log_error "Label '$reserved_label' is reserved for the built-in SwarmUI output mount"
             return 1
         fi
         if env_manager get iib.volumes | tr ';' '\n' | grep -q ":/outputs/${label}$"; then
@@ -11443,7 +11437,7 @@ run_iib_paths_command() {
         env_manager_arr iib.volumes clear
         ;;
     -h | --help | help | *)
-        echo "Manage extra browse/search roots for the iib service"
+        echo "Manage the browse/search roots for the iib service"
         echo
         echo "Usage:"
         echo "  harbor iib paths ls                  - List configured paths"
@@ -11492,15 +11486,15 @@ run_iib_command() {
         echo "Usage: harbor iib <command>"
         echo
         echo "Commands:"
-        echo "  harbor iib paths [ls|add|rm|clear]   - Manage extra browse/search roots (see 'harbor iib paths --help')"
+        echo "  harbor iib paths [ls|add|rm|clear]   - Manage browse/search roots (see 'harbor iib paths --help')"
         echo "  harbor iib version [tag]             - Get or set the iib image docker tag"
         echo "  harbor iib image [image]             - Get or set the iib image repository"
         echo "  harbor iib args [args]               - Get or set extra CLI args passed to the entrypoint (EXTRA_OPTIONS)"
         echo "  harbor iib secret [key]              - Get or set IIB_SECRET_KEY, required to access the UI once set"
         echo "  harbor iib cache                     - Open the folder containing iib's index DB and thumbnail cache"
         echo
-        echo "The SwarmUI output folder is always mounted at /outputs/swarmui; use"
-        echo "'harbor iib paths add' to add more directories to browse and search."
+        echo "No folders are mounted by default; use 'harbor iib paths add' to choose"
+        echo "the directories to browse and search."
         echo
         echo "Note: custom paths are only injected when 'legacy.cli' is false (the default)."
         ;;
